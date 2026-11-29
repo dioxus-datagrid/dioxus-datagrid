@@ -3,7 +3,9 @@ name = "example-fullstack"
 version = "0.1.0"
 publish = false
 edition.workspace = true
-rust-version.workspace = true
+# rusqlite 0.41 (patched SQLite, RUSTSEC-2026-0459) needs Rust 1.89; the
+# example is not covered by the MSRV promise of the library crates.
+rust-version = "1.89"
 license.workspace = true
 
 [dependencies]
@@ -14,7 +16,7 @@ dioxus-datagrid = { workspace = true, features = ["serde"] }
 datagrid-export.workspace = true
 serde = { workspace = true }
 # Server only: the database never reaches the client build.
-rusqlite = { version = "0.40", features = ["bundled"], optional = true }
+rusqlite = { version = "0.41", features = ["bundled"], optional = true }
 
 [features]
 default = ["web"]

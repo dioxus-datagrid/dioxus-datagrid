@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Lockfile raised past the RustSec advisories for `url`, `cookie`, `rustix`, `quinn-udp`, `quinn-proto`,
+  `tokio`, `webpki-roots` and `rustls-webpki`, all transitive through dioxus. The fullstack example moves to
+  `rusqlite` 0.41 (patched SQLite) and so to Rust 1.89; the library crates keep their MSRV of 1.88. The
+  `chrono` "unmaintained" notice is acknowledged until it is replaced (`docs/DECISIONS.md` ADR-0049).
+
 ## [0.13.1] - 2026-10-19
 
 Excel export, which completes Phase 13: `rust_xlsxwriter` 0.100 moved to `zip` 9, so it resolves again
