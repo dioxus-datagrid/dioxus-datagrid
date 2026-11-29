@@ -2018,3 +2018,37 @@ Zahlen, Währungsformat, Datum als `Date`, versteckte Spalten fehlen, Gruppen mi
 ohne Reparaturmeldung öffnet), eine Datei mit 100 000 Zeilen (Dauer und Speicher im Browser), der Desktop-Build
 (`save_bytes` im WebView), ein Blatt mit mehr als 1.048.576 Zeilen (der Fehlerweg ist im Code, nicht durchlaufen),
 Gruppen tiefer als sieben Ebenen (Excel zeichnet nur sieben; tiefere sind ohne Gliederung).
+
+---
+
+## ADR-0049 — RustSec-Meldungen vom November 2026: Lockfile anheben, Beispiel auf 1.89, `chrono` vorerst ignoriert
+
+**Kontext.** Der wöchentliche `cargo audit` (`audit.yml`) hat elf Issues geöffnet (#1–#11). Geprüft am
+29.11.2026 gegen das `Cargo.lock` des Workspaces, mit `cargo tree -i <crate> --workspace --all-features
+--target all`.
+
+**Entscheidung.**
+
+1. **Acht Meldungen sind Patch-Releases transitiver Abhängigkeiten** (über `dioxus-fullstack`, `-server`,
+   `-desktop`, `reqwest`, `axum`) und werden nur im Lockfile angehoben: `url` 2.5.9 (#10), `cookie` 0.18.3 (#9),
+   `rustix` 1.1.6 (#8), `quinn-udp` 0.5.16 (#7), `quinn-proto` 0.11.19 (#5, #6), `tokio` 1.54.1 (#3),
+   `webpki-roots` 1.0.12 (#2), `rustls-webpki` 0.103.17 (#1). Alle mit MSRV ≤ 1.88. Kein `Cargo.toml` einer
+   Bibliotheks-Crate ändert sich: wer die Crates benutzt, löst ohnehin selbst auf. `url` ließ sich nur mit
+   `cargo update --precise 2.5.9 url` anheben, weil `form_urlencoded` mitgehen muss.
+2. **`libsqlite3-sys` (#4, SQLite-Lücke)** kommt allein über `rusqlite` im Feature `server` von
+   `examples/fullstack`. Behoben ist es erst mit `rusqlite` 0.41, und das verlangt Rust 1.89. **Das Beispiel
+   bekommt eine eigene `rust-version = "1.89"`**; die MSRV 1.88 der Bibliotheks-Crates bleibt, und der
+   MSRV-Job in `main.yml` prüft ohnehin nur diese drei.
+3. **`chrono` unmaintained (#11)** ist unsere eigene optionale Abhängigkeit (Feature `chrono`). Es gibt keine
+   Version, zu der man wechseln könnte; der Ersatz (`jiff` oder `time`) ändert die öffentliche API
+   (`Value::Date`, `Value::DateTime`, Spalten-Builder) und gehört in eine eigene Phase. **Bis dahin steht
+   RUSTSEC-2026-0543 auf der Ignore-Liste**, mit Begründung und dem Hinweis, den Eintrag mit dem Wechsel zu
+   streichen. Das ist eine Ausnahme zur Regel in `audit.yml` („nicht erreichbar aus `dioxus-datagrid`"), aber
+   keine zur strengeren: es ist keine Verwundbarkeit, nur ein Wartungsstatus.
+
+**Verworfen.**
+
+- **Die MSRV des Workspaces auf 1.89 heben.** Ein veröffentlichtes Versprechen für ein Beispiel zu brechen, das
+  nie veröffentlicht wird, ist der falsche Preis.
+- **RUSTSEC-2026-0459 ignorieren.** Eine Verwundbarkeit gehört nie auf die Liste, und es gibt einen Fix.
+- **`chrono` sofort ersetzen.** Ein API-Bruch als Nebenprodukt eines Lockfile-Updates; das braucht einen Plan.

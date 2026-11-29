@@ -41,7 +41,7 @@ jobs:
       # finding here means "raise the requirement in Cargo.toml", not that
       # anyone building against dioxus-datagrid is affected.
       #
-      # The ignored advisories are six, all of them `unmaintained` or `unsound`
+      # The ignored advisories are seven, all of them `unmaintained` or `unsound`
       # rather than a vulnerability, all checked on 2026-09-26 against this
       # lockfile. None is reachable from `dioxus-datagrid`: they turn up only
       # with `--all-features --target all`, in the desktop, server and example
@@ -55,8 +55,17 @@ jobs:
       #   RUSTSEC-2024-0429  glib unsound, the GTK stack of the Linux desktop.
       #   RUSTSEC-2026-0253  lru unsound, under dioxus-server.
       #   RUSTSEC-2026-0097  rand 0.7.3 unsound, under phf_generator.
+      #
+      # One is ours, not dioxus's, and is the exception to "not reachable":
+      #
+      #   RUSTSEC-2026-0543  chrono unmaintained. Our own optional `chrono`
+      #                      feature (datagrid-core, datagrid-export,
+      #                      dioxus-datagrid). No release to move to; replacing
+      #                      it (jiff or time) changes the public API and is
+      #                      its own piece of work (docs/DECISIONS.md ADR-0049).
+      #                      Drop this entry once that has landed.
       - uses: rustsec/audit-check@v2.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # Comma-separated, no spaces: the action splits on the comma.
-          ignore: RUSTSEC-2025-0057,RUSTSEC-2024-0436,RUSTSEC-2024-0370,RUSTSEC-2024-0429,RUSTSEC-2026-0253,RUSTSEC-2026-0097
+          ignore: RUSTSEC-2025-0057,RUSTSEC-2024-0436,RUSTSEC-2024-0370,RUSTSEC-2024-0429,RUSTSEC-2026-0253,RUSTSEC-2026-0097,RUSTSEC-2026-0543
